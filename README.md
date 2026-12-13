@@ -37,7 +37,14 @@ npx serve .
 Optional: copy `.env.example` for reference — the static app takes the API key in the UI instead of env vars, so judges can test their own key without editing code.
 
 ## Screenshots
-See `screenshots/` (add 2–4 captures of the live app before submitting).
+Live-data captures (13 Dec 2026):
+- ![Dashboard live: KPI SOL/rupiah, kurs USD/IDR, rotasi narasi](screenshots/02-dashboard-live.png)
+- ![Skor Ketahanan Pool Long-Tail](screenshots/03-pool-survival.png)
+- ![Rekap harian siap bagikan](screenshots/04-recap.png)
+- Earlier capture: `screenshots/01-dashboard.png`
+
+## Demo video
+[`demo.mp4`](demo.mp4) — 61-second screen recording of the live dashboard with on-screen narration captions (KPI → narrative rotation → pool survival score → daily recap).
 
 ## Honest limitations
 - Public endpoints are rate-limited; heavy use needs a free Demo key.

@@ -51,7 +51,11 @@ try{const[mk,sp,tr]=await Promise.all([
 getJSON(cgBase()+'/coins/markets?vs_currency=usd&category=solana-ecosystem&order=market_cap_desc&per_page=30&page=1&price_change_percentage=24h,7d',cgHeaders()),
 getJSON(cgBase()+'/simple/price?ids=solana&vs_currencies=usd,idr',cgHeaders()),
 getJSON((localStorage.getItem('cgKey')?cgBase()+'/onchain':'https://api.geckoterminal.com/api/v2')+'/networks/solana/trending_pools?include=base_token,quote_token,dex&page=1',cgHeaders())]);
-coins=mk;solUsd=sp.solana.usd;idr=sp.solana.idr||idr;pools=(tr.data||[]).map(p=>({...p,...scorePool(p)}));
+coins=mk;solUsd=sp.solana.usd;
+// CoinGecko simple/price: solana.idr is the SOL price IN rupiah (e.g. Rp1.071.094),
+// NOT the USD/IDR exchange rate. Derive the rate: IDR-per-USD = SOL_IDR / SOL_USD.
+if(sp.solana.idr&&sp.solana.usd)idr=sp.solana.idr/sp.solana.usd;
+pools=(tr.data||[]).map(p=>({...p,...scorePool(p)}));
 render();$('#status').textContent='Live · diperbarui '+new Date().toLocaleString('id-ID')+' · Data provided by CoinGecko.';
 }catch(e){$('#status').innerHTML='Gagal memuat sebagian data ('+e.message+'). Endpoint publik bisa kena rate limit — tunggu sebentar lalu klik Muat Data Live, atau tambahkan API key CoinGecko di bawah.'}}
 function render(){const gainers=[...coins].sort((a,b)=>(b.price_change_percentage_24h||0)-(a.price_change_percentage_24h||0));
