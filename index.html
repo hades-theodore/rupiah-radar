@@ -1,0 +1,90 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rupiah Radar — Solana Long-Tail, Dibaca dalam Rupiah</title>
+<meta name="description" content="Dashboard analitik Solana long-tail berbahasa Indonesia: rotasi narasi, skor ketahanan pool, dan rekap harian siap bagikan. Data CoinGecko API.">
+<style>
+:root{--bg:#0b1020;--card:#141b33;--line:#263157;--tx:#eef1ff;--mut:#9aa7cf;--acc:#14f195;--acc2:#9945ff;--warn:#ffb020;--bad:#ff5c7a}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#2a1a5e,transparent),var(--bg);color:var(--tx)}
+.wrap{max-width:1180px;margin:auto;padding:28px 18px 60px}header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end}
+h1{font-size:clamp(30px,5vw,52px);margin:0;line-height:1.02}h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;color:transparent}
+.sub{color:var(--mut);max-width:640px;line-height:1.55}.btn{background:linear-gradient(90deg,var(--acc),#00c2ff);color:#04150c;border:0;padding:11px 16px;border-radius:12px;font-weight:800;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}input,select{background:#0d1430;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}.card{background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:18px;padding:18px}
+.big{font-size:30px;font-weight:900}.mut{color:var(--mut);font-size:13px;line-height:1.5}.pos{color:var(--acc)}.neg{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600}
+.bar{height:8px;background:#0d1430;border-radius:99px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc))}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;border:1px solid var(--line);font-size:12px;color:var(--mut)} .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+h2{margin:34px 0 6px}textarea{width:100%;min-height:170px;background:#0d1430;color:var(--tx);border:1px solid var(--line);border-radius:14px;padding:14px}
+footer{color:var(--mut);font-size:13px;margin-top:36px;line-height:1.6}a{color:#7dd7ff}
+@media(max-width:700px){table{font-size:12px}th:nth-child(4),td:nth-child(4){display:none}}
+</style></head><body><div class="wrap">
+<header><div><span class="pill">Superteam × CoinGecko Long Tail · Analytics, Data &amp; Media</span>
+<h1>Rupiah <span>Radar</span></h1><p class="sub">Solana long-tail dibaca dalam rupiah, bukan cuma dolar. Rotasi narasi, skor ketahanan pool DEX, dan rekap harian berbahasa Indonesia yang siap dibagikan — untuk kreator, freelancer, dan builder Indonesia yang digaji stablecoin.</p></div>
+<div class="row"><button class="btn ghost" id="walletBtn">Hubungkan Wallet Solana</button><button class="btn" id="refreshBtn">Muat Data Live</button></div></header>
+<p class="mut" id="status">Menyiapkan data… Data provided by CoinGecko.</p>
+<section class="grid" id="kpis"></section>
+<h2>Rotasi Narasi Solana</h2><p class="mut">Kategori ekosistem Solana teratas dari CoinGecko, diurutkan dari perubahan 24 jam. Ini menjawab: uang sedang pindah ke narasi apa?</p>
+<div class="card" style="overflow:auto"><table id="catTable"><thead><tr><th>Aset</th><th>Harga</th><th>24j</th><th>7 hari</th><th>Kapitalisasi</th><th>Volume 24j</th></tr></thead><tbody></tbody></table></div>
+<h2>Skor Ketahanan Pool Long-Tail</h2><p class="mut">Pool trending Solana dari CoinGecko Onchain (GeckoTerminal). Skor 0–100 menggabungkan cadangan likuiditas, umur pool, rasio volume/cadangan, dan aktivitas transaksi. Skor rendah = likuiditas tipis, hati-hati. Bukan saran finansial.</p>
+<div class="row"><input id="q" placeholder="Cari pool / token, mis. BONK" style="flex:1;min-width:200px"><select id="sort"><option value="score">Urut: Skor ketahanan</option><option value="reserve">Cadangan terbesar</option><option value="volume">Volume terbesar</option><option value="age">Pool tertua</option></select></div>
+<div class="card" style="overflow:auto;margin-top:12px"><table id="poolTable"><thead><tr><th>Pool</th><th>Skor</th><th>Cadangan</th><th>Volume 24j</th><th>Umur</th><th>Verdict</th></tr></thead><tbody></tbody></table></div>
+<h2>Rekap Harian Siap Bagikan</h2><p class="mut">Satu klik: rekap Bahasa Indonesia dari data live di atas, siap ditempel ke newsletter, grup komunitas, atau thread. Plus kartu gambar PNG.</p>
+<div class="row"><button class="btn" id="recapBtn">Buat Rekap</button><button class="btn ghost" id="copyBtn">Salin Rekap</button><button class="btn ghost" id="cardBtn">Unduh Kartu PNG</button></div>
+<textarea id="recap" style="margin-top:12px" placeholder="Rekap akan muncul di sini setelah data live dimuat…"></textarea>
+<h2>API Key CoinGecko (opsional)</h2><p class="mut">Tanpa key, aplikasi memakai endpoint publik CoinGecko/GeckoTerminal (rate limit rendah). Punya Demo/Analyst key? Tempel di sini — tersimpan hanya di browser kamu, tidak pernah dikirim ke server kami.</p>
+<div class="row"><input id="apiKey" type="password" placeholder="CG-…" style="flex:1;min-width:200px"><select id="apiTier"><option value="demo">Demo</option><option value="pro">Analyst / Pro</option></select><button class="btn ghost" id="saveKey">Simpan di Browser</button></div>
+<footer>Data provided by CoinGecko (CoinGecko API &amp; GeckoTerminal onchain API). Solana wallet connection is read-only: aplikasi hanya membaca alamat publik dan saldo SOL lewat RPC publik, tidak pernah meminta seed phrase/private key dan tidak menandatangani transaksi. Skor ketahanan adalah indikator informasional, bukan saran investasi.</footer>
+</div>
+<script>
+const $=s=>document.querySelector(s);let coins=[],pools=[],idr=16000,solUsd=0;
+const fmt$=n=>n==null||isNaN(n)?'—':'$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:n<1?4:2,notation:n>1e6?'compact':'standard'});
+const fmtRp=n=>n==null||isNaN(n)?'—':'Rp'+Math.round(n).toLocaleString('id-ID');
+const pct=n=>n==null?'—':(n>=0?'+':'')+Number(n).toFixed(2)+'%';
+function cgHeaders(){const k=localStorage.getItem('cgKey');if(!k)return{};return localStorage.getItem('cgTier')==='pro'?{'x-cg-pro-api-key':k}:{'x-cg-demo-api-key':k}}
+function cgBase(){const k=localStorage.getItem('cgKey');if(k&&localStorage.getItem('cgTier')==='pro')return'https://pro-api.coingecko.com/api/v3';return'https://api.coingecko.com/api/v3'}
+async function getJSON(url,headers){const r=await fetch(url,{headers:headers||{}});if(!r.ok)throw new Error(r.status+' '+url);return r.json()}
+function scorePool(p){const a=p.attributes;const res=+a.reserve_in_usd||0,vol=+(a.volume_usd?.h24)||0,tx=(a.transactions?.h24?.buys||0)+(a.transactions?.h24?.sells||0);
+const ageDays=Math.max(0,(Date.now()-new Date(a.pool_created_at))/864e5);
+let s=0;s+=Math.min(40,Math.log10(res+1)*7);s+=Math.min(25,ageDays/30*25);const ratio=res?vol/res:0;s+=ratio>0.05&&ratio<3?20:ratio>0?8:0;s+=Math.min(15,tx/20);
+return{score:Math.round(Math.min(100,s)),res,vol,tx,ageDays}}
+async function load(){$('#status').textContent='Memuat data live CoinGecko…';
+try{const[mk,sp,tr]=await Promise.all([
+getJSON(cgBase()+'/coins/markets?vs_currency=usd&category=solana-ecosystem&order=market_cap_desc&per_page=30&page=1&price_change_percentage=24h,7d',cgHeaders()),
+getJSON(cgBase()+'/simple/price?ids=solana&vs_currencies=usd,idr',cgHeaders()),
+getJSON((localStorage.getItem('cgKey')?cgBase()+'/onchain':'https://api.geckoterminal.com/api/v2')+'/networks/solana/trending_pools?include=base_token,quote_token,dex&page=1',cgHeaders())]);
+coins=mk;solUsd=sp.solana.usd;idr=sp.solana.idr||idr;pools=(tr.data||[]).map(p=>({...p,...scorePool(p)}));
+render();$('#status').textContent='Live · diperbarui '+new Date().toLocaleString('id-ID')+' · Data provided by CoinGecko.';
+}catch(e){$('#status').innerHTML='Gagal memuat sebagian data ('+e.message+'). Endpoint publik bisa kena rate limit — tunggu sebentar lalu klik Muat Data Live, atau tambahkan API key CoinGecko di bawah.'}}
+function render(){const gainers=[...coins].sort((a,b)=>(b.price_change_percentage_24h||0)-(a.price_change_percentage_24h||0));
+const healthy=pools.filter(p=>p.score>=60).length;
+$('#kpis').innerHTML=[['SOL / Rupiah',fmtRp(solUsd*idr),fmt$(solUsd)+' per SOL'],['Gainer 24j teratas',gainers[0]?gainers[0].symbol.toUpperCase()+' '+pct(gainers[0].price_change_percentage_24h):'—',gainers[0]?.name||''],
+['Pool trending terpantau',pools.length,healthy+' pool skor ketahanan ≥60'],['Kurs USD/IDR (CoinGecko)',fmtRp(idr),'Untuk membaca gaji & hadiah USDC dalam rupiah']]
+.map(x=>`<div class="card"><div class="mut">${x[0]}</div><div class="big">${x[1]}</div><div class="mut">${x[2]}</div></div>`).join('');
+$('#catTable tbody').innerHTML=gainers.slice(0,12).map(c=>`<tr><td><b>${c.symbol.toUpperCase()}</b> <span class="mut">${c.name}</span></td><td>${fmt$(c.current_price)}<br><span class="mut">${fmtRp(c.current_price*idr)}</span></td><td class="${c.price_change_percentage_24h>=0?'pos':'neg'}">${pct(c.price_change_percentage_24h)}</td><td class="${(c.price_change_percentage_7d_in_currency||0)>=0?'pos':'neg'}">${pct(c.price_change_percentage_7d_in_currency)}</td><td>${fmt$(c.market_cap)}</td><td>${fmt$(c.total_volume)}</td></tr>`).join('');
+renderPools()}
+function renderPools(){const q=$('#q').value.toLowerCase(),sort=$('#sort').value;
+let list=pools.filter(p=>p.attributes.name.toLowerCase().includes(q));
+list.sort((a,b)=>sort==='reserve'?b.res-a.res:sort==='volume'?b.vol-a.vol:sort==='age'?b.ageDays-a.ageDays:b.score-a.score);
+$('#poolTable tbody').innerHTML=list.slice(0,20).map(p=>{const v=p.score>=70?'Tahan banting':p.score>=45?'Waspada':'Rapuh';
+return`<tr><td><b>${p.attributes.name}</b><br><span class="mut">${fmt$(+p.attributes.base_token_price_usd)} · ${p.tx} tx/24j</span></td><td><b>${p.score}</b><div class="bar"><i style="width:${p.score}%"></i></div></td><td>${fmt$(p.res)}<br><span class="mut">${fmtRp(p.res*idr)}</span></td><td>${fmt$(p.vol)}</td><td>${p.ageDays<1?Math.round(p.ageDays*24)+' jam':Math.round(p.ageDays)+' hari'}</td><td>${v}</td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Tidak ada pool cocok.</td></tr>'}
+function makeRecap(){if(!coins.length){$('#recap').value='Data belum termuat. Klik Muat Data Live dulu.';return}
+const g=[...coins].sort((a,b)=>(b.price_change_percentage_24h||0)-(a.price_change_percentage_24h||0));
+const top=[...pools].sort((a,b)=>b.score-a.score).slice(0,3);
+$('#recap').value=`📡 Rupiah Radar — Rekap Solana Long-Tail (${new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})})\n\nSOL di ${fmt$(solUsd)} (${fmtRp(solUsd*idr)}). Gainer ekosistem Solana 24 jam: ${g.slice(0,3).map(c=>c.symbol.toUpperCase()+' '+pct(c.price_change_percentage_24h)).join(', ')}. Yang paling tertekan: ${g.slice(-2).map(c=>c.symbol.toUpperCase()+' '+pct(c.price_change_percentage_24h)).join(', ')}.\n\nPool long-tail paling tahan banting hari ini:\n${top.map((p,i)=>`${i+1}. ${p.attributes.name} — skor ${p.score}/100, cadangan ${fmt$(p.res)} (${fmtRp(p.res*idr)}), volume 24j ${fmt$(p.vol)}`).join('\n')}\n\nCatatan: skor menggabungkan likuiditas, umur pool, dan aktivitas. Skor rendah = likuiditas tipis. Bukan saran finansial.\nData provided by CoinGecko.`}
+$('#refreshBtn').onclick=load;$('#q').oninput=renderPools;$('#sort').onchange=renderPools;$('#recapBtn').onclick=makeRecap;
+$('#copyBtn').onclick=async()=>{makeRecap();await navigator.clipboard.writeText($('#recap').value);$('#copyBtn').textContent='Tersalin ✓';setTimeout(()=>$('#copyBtn').textContent='Salin Rekap',1500)};
+$('#saveKey').onclick=()=>{localStorage.setItem('cgKey',$('#apiKey').value.trim());localStorage.setItem('cgTier',$('#apiTier').value);load()};
+$('#cardBtn').onclick=()=>{const c=document.createElement('canvas');c.width=1200;c.height=630;const x=c.getContext('2d');
+x.fillStyle='#0b1020';x.fillRect(0,0,1200,630);x.fillStyle='#14f195';x.font='900 64px system-ui';x.fillText('Rupiah Radar',60,110);
+x.fillStyle='#eef1ff';x.font='32px system-ui';x.fillText('SOL '+fmt$(solUsd)+'  ·  '+fmtRp(solUsd*idr),60,190);
+const top=[...pools].sort((a,b)=>b.score-a.score).slice(0,3);x.font='30px system-ui';
+top.forEach((p,i)=>x.fillText(`${i+1}. ${p.attributes.name} — skor ${p.score}/100`,60,280+i*60));
+x.fillStyle='#9aa7cf';x.font='24px system-ui';x.fillText('Data provided by CoinGecko · Bukan saran finansial',60,560);
+const a=document.createElement('a');a.download='rupiah-radar.png';a.href=c.toDataURL();a.click()};
+$('#walletBtn').onclick=async()=>{const prov=window.solana||window.solflare;
+if(!prov){alert('Wallet Solana (Phantom/Solflare) tidak terdeteksi di browser ini. Aplikasi tetap bisa dipakai tanpa wallet.');return}
+try{const r=await prov.connect();const addr=(r.publicKey||prov.publicKey).toString();
+const rpc=await fetch('https://api.mainnet-beta.solana.com',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getBalance',params:[addr]})}).then(r=>r.json());
+const sol=(rpc.result?.value||0)/1e9;$('#walletBtn').textContent=addr.slice(0,4)+'…'+addr.slice(-4)+' · '+sol.toFixed(4)+' SOL ('+fmtRp(sol*solUsd*idr)+')';
+}catch(e){alert('Koneksi wallet dibatalkan.')}};
+load();
+</script></body></html>
